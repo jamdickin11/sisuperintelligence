@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#06080f">
+<title>How the cross-slot bot creator works | ArbAI</title>
+<meta name="description" content="Every field in the ArbAI bot creator, what it changes, and the safe starting values on each chain. Six inputs, one deployment, no code.">
+
+<meta name="author" content="ArbAI">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://ai-mev-arbitrage.example.com/bot-creator/">
+
+<meta property="og:site_name" content="ArbAI">
+<meta property="og:title" content="The bot creator, field by field">
+<meta property="og:description" content="Every field in the ArbAI bot creator, what it changes, and the safe starting values on each chain. Six inputs, one deployment, no code.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ai-mev-arbitrage.example.com/bot-creator/">
+<meta property="og:image" content="https://ai-mev-arbitrage.example.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@arbai">
+<meta name="twitter:title" content="How the cross-slot bot creator works | ArbAI">
+<meta name="twitter:description" content="Every field in the ArbAI bot creator, what it changes, and the safe starting values on each chain. Six inputs, one deployment, no code.">
+<meta name="twitter:image" content="https://ai-mev-arbitrage.example.com/twitter-card.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.dexscreener.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=6b2bda87decf">
+<link rel="stylesheet" href="/assets/append.css?v=6b2bda87decf">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ai-mev-arbitrage.example.com/#org",
+   "name": "ArbAI",
+   "url": "https://ai-mev-arbitrage.example.com/",
+   "logo": "https://ai-mev-arbitrage.example.com/logo.png",
+   "email": "hello@arbai.dev",
+   "sameAs": [
+    "https://twitter.com/arbai",
+    "https://github.com/arbai",
+    "https://discord.gg/arbai"
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://ai-mev-arbitrage.example.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Platform"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Bot creator"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "The bot creator, field by field",
+     "item": "https://ai-mev-arbitrage.example.com/bot-creator/"
+    }
+   ]
+  },
+  {
+   "@type": "HowTo",
+   "@id": "https://ai-mev-arbitrage.example.com/bot-creator/#page",
+   "url": "https://ai-mev-arbitrage.example.com/bot-creator/",
+   "name": "How the cross-slot bot creator works | ArbAI",
+   "description": "Every field in the ArbAI bot creator, what it changes, and the safe starting values on each chain. Six inputs, one deployment, no code.",
+   "isPartOf": {
+    "@id": "https://ai-mev-arbitrage.example.com/#site"
+   },
+   "dateModified": "2026-12-03",
+   "inLanguage": "en",
+   "author": {
+    "@id": "https://ai-mev-arbitrage.example.com/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Can a bot trade two DEXs at once?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "A bot has one primary DEX, but an arbitrage or agent bot quotes a second venue for the exit leg. The second venue is chosen by the route scorer, not by you, and is shown before deployment."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How many bots can I run?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Unlimited in paper mode. Pro allows 10 live bots; Scale is unlimited."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I copy a bot from another wallet?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, as JSON. Keys never travel — only the configuration does."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <header role="banner">
+    <div class="container header-inner">
+      <a href="/" class="logo" aria-label="ArbAI home">
+        <span class="logo-icon" aria-hidden="true">⚡</span>
+        <span>Arb<span style="color: var(--neon-cyan);">AI</span></span>
+      </a>
+      <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="sitenav" aria-label="Open menu">☰</button>
+      <nav id="sitenav" aria-label="Primary navigation"><a href="/#cross-slot">Bot Creator</a><a href="/#live-feed">Live Feed</a><a href="/strategies/">Strategies</a><a href="/networks/">Networks</a><a href="/pricing/">Pricing</a><a href="/guides/">Guides</a><a href="/docs/">Docs</a><a href="/compare/">Compare</a><a href="/faq/">FAQ</a></nav>
+      <button class="connect-btn" aria-label="Connect Web3 wallet">Connect Wallet</button>
+    </div>
+  </header>
+<main id="main" role="main">
+<div class="container wrap">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> › Platform › Bot creator</nav>
+<p class="kicker">Platform</p>
+<h1 class="pageh1">The bot creator, field by field</h1>
+<p class="upd">Updated 2026-12-03 · <a class="mdlink" href="/bot-creator.md">Plain text .md</a></p>
+<div class="withaside">
+<article class="prose">
+<p class="short-answer">The creator takes six inputs and turns them into a bot: chain, DEX, AMM version, strategy, gas ceiling and slippage guard. Nothing is broadcast until you press Create Bot, and new bots start in paper mode.</p>
+<h2 id="the-six-fields">The six fields</h2>
+<div class="table-wrap"><table><caption class="visually-hidden">Bot creator fields and their effect</caption><thead><tr><th scope="col">Field</th><th scope="col">Values</th><th scope="col">What it changes</th></tr></thead><tbody><tr><th scope="row">Chain</th><td>7 EVM chains</td><td>Which RPC, which gas model, which lending markets are in scope</td></tr><tr><th scope="row">DEX</th><td>Uniswap, PancakeSwap, QuickSwap and others</td><td>Which pool set the bot can quote against</td></tr><tr><th scope="row">AMM version</th><td>V3, V2, StableSwap</td><td>How slippage is modelled — concentrated liquidity needs a tighter guard</td></tr><tr><th scope="row">Strategy</th><td>Arb, sandwich, liquidation, agent</td><td>What the bot looks for and how it bids</td></tr><tr><th scope="row">Gas ceiling</th><td>gwei</td><td>The highest bid the bot will place, per hit</td></tr><tr><th scope="row">Slippage guard</th><td>basis points</td><td>The largest price move the bot will accept on a leg</td></tr></tbody></table></div>
+<h2 id="why-amm-version-is-a-separate-field">Why AMM version is a separate field</h2>
+<p>V3 concentrated liquidity and V2 constant product pools fail differently. A V2 pool slides linearly with size; a V3 pool can slide almost not at all until it crosses a tick, then violently. The creator uses the AMM field to pick the slippage model, so the guard means the same thing on both.</p>
+<h2 id="safe-starting-values">Safe starting values</h2>
+<div class="kvtable"><div class="kvrow"><span>Ethereum gas ceiling</span><span>35–50 gwei</span></div><div class="kvrow"><span>BSC gas ceiling</span><span>3–5 gwei</span></div><div class="kvrow"><span>Polygon / Base gas ceiling</span><span>30–60 gwei</span></div><div class="kvrow"><span>Arbitrum / OP gas ceiling</span><span>0.05–0.2 gwei</span></div><div class="kvrow"><span>Slippage guard, V2</span><span>50 bps</span></div><div class="kvrow"><span>Slippage guard, V3</span><span>20 bps</span></div><div class="kvrow"><span>Profit floor</span><span>$1.00 while learning</span></div></div>
+<div class="callout"><strong>Paper first.</strong> Leave paper mode on for at least a week. The simulator replays real blocks, so you see which hits you would have won, which you would have lost to gas and which you would have been outbid on.</div>
+<h2 id="what-create-bot-does">What Create Bot does</h2>
+<ol><li>Validates the pair set against the DEX and AMM you chose.</li><li>Quotes the route at your size and shows expected gas, slippage and break-even.</li><li>Writes the bot, starts it in paper mode and puts it on the dashboard with an empty ledger.</li><li>Holds it there until you flip the paper switch off.</li></ol>
+<h2 id="deep-links">Deep links</h2>
+<p>A creator link carries the selection in the query string, so you can bookmark or share a configuration. For example <code>/bot-creator/?dex=pancakeswap&amp;amm=v3&amp;strategy=sandwich</code> opens the creator ready to go on BSC.</p>
+<div class="faq-list"><details class="faq-item"><summary>Can a bot trade two DEXs at once?</summary><p>A bot has one primary DEX, but an arbitrage or agent bot quotes a second venue for the exit leg. The second venue is chosen by the route scorer, not by you, and is shown before deployment.</p></details><details class="faq-item"><summary>How many bots can I run?</summary><p>Unlimited in paper mode. Pro allows 10 live bots; Scale is unlimited.</p></details><details class="faq-item"><summary>Can I copy a bot from another wallet?</summary><p>Yes, as JSON. Keys never travel — only the configuration does.</p></details></div>
+<div class="ctaband"><p>Build your first bot against the live feed.</p><a class="btn btn-primary" href="/#cross-slot">Open the creator</a></div>
+</article>
+<aside class="toc"><p class="toc-t">On this page</p><ul><li><a href="#the-six-fields">The six fields</a></li><li><a href="#why-amm-version-is-a-separate-field">Why AMM version is a separate field</a></li><li><a href="#safe-starting-values">Safe starting values</a></li><li><a href="#what-create-bot-does">What Create Bot does</a></li><li><a href="#deep-links">Deep links</a></li></ul></aside>
+</div>
+</div>
+</main>
+  <footer role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <ul><li><a href="/guides/">Guides</a></li><li><a href="/glossary/">Glossary</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/docs/">Developer docs</a></li><li><a href="/status/">Status</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Strategies</h4>
+          <ul><li><a href="/strategies/">Strategy hub</a></li><li><a href="/mev-sandwich/">MEV Sandwich Bots</a></li><li><a href="/flashloan-arbitrage/">Flashloan Arbitrage</a></li><li><a href="/liquidation-bots/">Liquidation Bots</a></li><li><a href="/arbitrage-agents/">Autonomous Arbitrage Agents</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Networks</h4>
+          <ul><li><a href="/networks/">All 7 chains</a></li><li><a href="/networks/ethereum/">Ethereum</a></li><li><a href="/networks/bsc/">BNB Smart Chain</a></li><li><a href="/networks/polygon/">Polygon PoS</a></li><li><a href="/networks/arbitrum/">Arbitrum One</a></li><li><a href="/networks/optimism/">OP Mainnet</a></li><li><a href="/networks/base/">Base</a></li><li><a href="/networks/avalanche/">Avalanche C-Chain</a></li><li><a href="/dexes/">DEXs and AMMs</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Rankings</h4>
+          <ul><li><a href="/rankings/">All rankings</a></li><li><a href="/rankings/cheapest-chains-for-agents/">Cheapest chains for agents</a></li><li><a href="/rankings/best-chains-for-flashloan-arb/">Best chains for flashloan arb</a></li><li><a href="/rankings/best-lending-markets/">Best lending markets</a></li><li><a href="/rankings/best-chains-for-beginners/">Best chains for a first bot</a></li><li><a href="/rankings/best-plan-for-month-one/">Best plan for month one</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Compare</h4>
+          <ul><li><a href="/compare/">Strategy comparison</a></li><li><a href="/paper-vs-live/">Paper vs live</a></li><li><a href="/bot-costs/">Gas cost table</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/how-it-works/">How it works</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul><li><a href="/about/">About</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/contact/">Contact</a></li><li><a href="/editorial/">Editorial policy</a></li><li><a href="/agents/">For AI agents</a></li><li><a href="/sitemap/">Site map</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Machine</h4>
+          <ul><li><a href="/llms.txt">llms.txt</a></li><li><a href="/llms-full.txt">llms-full.txt</a></li><li><a href="/ai.txt">ai.txt</a></li><li><a href="/pricing.txt">pricing.txt</a></li><li><a href="/competitors.json">competitors.json</a></li><li><a href="/agent.json">agent.json</a></li><li><a href="/openapi.json">openapi.json</a></li><li><a href="/mcp.json">mcp.json</a></li><li><a href="/robots.txt">robots.txt</a></li><li><a href="/sitemap.xml">sitemap.xml</a></li><li><a href="/security.txt">security.txt</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul><li><a href="/legal/">Legal hub</a></li><li><a href="/terms/">Terms of Service</a></li><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/risk/">Risk Disclosure</a></li><li><a href="/cookies/">Cookie Policy</a></li><li><a href="/aup/">Acceptable Use</a></li><li><a href="/refund/">Refund Policy</a></li></ul>
+        </div>
+      </div>
+      <div class="footer-strip">
+        <p><strong>Machine surfaces</strong> — <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a> · <a href="/ai.txt">ai.txt</a> · <a href="/pricing.txt">pricing.txt</a> · <a href="/competitors.json">competitors.json</a> · <a href="/agent.json">agent.json</a> · <a href="/openapi.json">openapi.json</a> · <a href="/mcp.json">mcp.json</a> · <a href="/robots.txt">robots.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/security.txt">security.txt</a></p>
+        <p>Every page also exists as a plain-text twin: append <code>.md</code> to any URL.</p>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 ArbAI — ArbAI Labs. ArbAI is a demonstration platform; PnL, MEV, flashloan and liquidation figures on the home page are simulated. Live DEX prices come from the public DexScreener API.</p>
+        <p style="margin-top: 8px;">No custody of funds. Nothing here is investment advice. <a href="/risk/">Risk Disclosure</a>.</p>
+      </div>
+      <div class="footer-cite">
+        <p><strong>ArbAI</strong> — ArbAI Labs. Chains: Ethereum, BNB Smart Chain, Polygon, Arbitrum One, OP Mainnet, Base, Avalanche. Coins accepted at checkout: ETH, BNB, POL, SOL, USDT, USDC.</p>
+        <p><a href="/#cross-slot">Launch the dashboard</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/agents/">For AI agents</a></p>
+        <p>No custody of funds. Prices exclude gas and on-chain fees. © 2026 ArbAI.</p>
+        <p>Last updated 2026-12-03 · Cite as ArbAI (ai-mev-arbitrage.example.com) · <a href="/editorial/">editorial policy</a> · <a href="/glossary/">glossary</a></p>
+      </div>
+    </div>
+  </footer>
+<script src="/assets/nav.js?v=a431017bc5e9" defer></script>
+<script src="/assets/wallet.js?v=e62052a1248b" defer></script>
+<script src="/assets/copy.js?v=a10caa82f7b4" defer></script>
+</body>
+</html>

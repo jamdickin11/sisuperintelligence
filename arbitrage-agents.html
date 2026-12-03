@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#06080f">
+<title>Arbitrage agents: route scoring, cross-chain | ArbAI</title>
+<meta name="description" content="Agents take a goal, not a parameter set. How the route scorer works, what an agent can and cannot do, and where the risk hides in autonomy.">
+
+<meta name="author" content="ArbAI">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://ai-mev-arbitrage.example.com/arbitrage-agents/">
+
+<meta property="og:site_name" content="ArbAI">
+<meta property="og:title" content="Autonomous arbitrage agents">
+<meta property="og:description" content="Agents take a goal, not a parameter set. How the route scorer works, what an agent can and cannot do, and where the risk hides in autonomy.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ai-mev-arbitrage.example.com/arbitrage-agents/">
+<meta property="og:image" content="https://ai-mev-arbitrage.example.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@arbai">
+<meta name="twitter:title" content="Arbitrage agents: route scoring, cross-chain | ArbAI">
+<meta name="twitter:description" content="Agents take a goal, not a parameter set. How the route scorer works, what an agent can and cannot do, and where the risk hides in autonomy.">
+<meta name="twitter:image" content="https://ai-mev-arbitrage.example.com/twitter-card.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.dexscreener.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=6b2bda87decf">
+<link rel="stylesheet" href="/assets/append.css?v=6b2bda87decf">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ai-mev-arbitrage.example.com/#org",
+   "name": "ArbAI",
+   "url": "https://ai-mev-arbitrage.example.com/",
+   "logo": "https://ai-mev-arbitrage.example.com/logo.png",
+   "email": "hello@arbai.dev",
+   "sameAs": [
+    "https://twitter.com/arbai",
+    "https://github.com/arbai",
+    "https://discord.gg/arbai"
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://ai-mev-arbitrage.example.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Strategies",
+     "item": "https://ai-mev-arbitrage.example.com/strategies/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Arbitrage agents"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "Autonomous arbitrage agents",
+     "item": "https://ai-mev-arbitrage.example.com/arbitrage-agents/"
+    }
+   ]
+  },
+  {
+   "@type": "TechArticle",
+   "@id": "https://ai-mev-arbitrage.example.com/arbitrage-agents/#page",
+   "url": "https://ai-mev-arbitrage.example.com/arbitrage-agents/",
+   "name": "Arbitrage agents: route scoring, cross-chain | ArbAI",
+   "description": "Agents take a goal, not a parameter set. How the route scorer works, what an agent can and cannot do, and where the risk hides in autonomy.",
+   "isPartOf": {
+    "@id": "https://ai-mev-arbitrage.example.com/#site"
+   },
+   "dateModified": "2026-12-03",
+   "inLanguage": "en",
+   "author": {
+    "@id": "https://ai-mev-arbitrage.example.com/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Do agents need a paid plan?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Agents on one chain run on Pro. Cross-chain agents need Scale."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can an agent lose money?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. A landed route with worse slippage than modelled loses money; a cross-chain route can lose on a failed bridge leg."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do agents learn?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The scorer reweights pools by landed-to-outbid ratio over a rolling window. It is adaptive scoring, not a trained model."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <header role="banner">
+    <div class="container header-inner">
+      <a href="/" class="logo" aria-label="ArbAI home">
+        <span class="logo-icon" aria-hidden="true">⚡</span>
+        <span>Arb<span style="color: var(--neon-cyan);">AI</span></span>
+      </a>
+      <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="sitenav" aria-label="Open menu">☰</button>
+      <nav id="sitenav" aria-label="Primary navigation"><a href="/#cross-slot">Bot Creator</a><a href="/#live-feed">Live Feed</a><a href="/strategies/">Strategies</a><a href="/networks/">Networks</a><a href="/pricing/">Pricing</a><a href="/guides/">Guides</a><a href="/docs/">Docs</a><a href="/compare/">Compare</a><a href="/faq/">FAQ</a></nav>
+      <button class="connect-btn" aria-label="Connect Web3 wallet">Connect Wallet</button>
+    </div>
+  </header>
+<main id="main" role="main">
+<div class="container wrap">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/strategies/">Strategies</a> › Arbitrage agents</nav>
+<p class="kicker">Strategy</p>
+<h1 class="pageh1">Autonomous arbitrage agents</h1>
+<p class="upd">Updated 2026-12-03 · <a class="mdlink" href="/arbitrage-agents.md">Plain text .md</a></p>
+<div class="withaside">
+<article class="prose">
+<p class="short-answer">An agent takes a goal — "earn $40 a day on Base without holding more than $500" — and searches routes to meet it. It scores triangles and cross-chain hops against gas, fee and slippage, then executes the best net candidate.</p>
+<h2 id="goal-not-parameters">Goal, not parameters</h2>
+<p>A parameterised bot needs you to pick the pool and the size. An agent picks both. You give it a target, a capital ceiling and a chain budget; it does the search and reports what it found.</p>
+<h2 id="how-a-route-is-scored">How a route is scored</h2>
+<div class="table-wrap"><table><caption class="visually-hidden">Score inputs</caption><thead><tr><th scope="col">Input</th><th scope="col">Direction</th><th scope="col">Source</th></tr></thead><tbody><tr><th scope="row">Gross spread</th><td>Higher is better</td><td>Pool state on both legs</td></tr><tr><th scope="row">Pool fee</th><td>Higher is worse</td><td>On-chain fee tier</td></tr><tr><th scope="row">Loan fee</th><td>Higher is worse</td><td>Loan source</td></tr><tr><th scope="row">Gas</th><td>Higher is worse</td><td>Live gas oracle + route length</td></tr><tr><th scope="row">Slippage at size</th><td>Higher is worse</td><td>Slippage model per AMM</td></tr><tr><th scope="row">Competition history</th><td>Higher is worse</td><td>Landed vs outbid ratio on that pool</td></tr></tbody></table></div>
+<h2 id="triangular-and-cross-chain">Triangular and cross-chain</h2>
+<p>A triangle closes inside one chain and one block. A cross-chain route opens on one chain and closes on another, which needs a bridge or a message in the middle and settles over minutes, not one transaction. That makes it non-atomic: a bridge leg can fail while the first leg already landed.</p>
+<h2 id="where-autonomy-adds-risk">Where autonomy adds risk</h2>
+<ul><li>Route discovery can surface a route with a thin pool that looks profitable and is not.</li><li>A goal can be met by taking more risk than you intended — the agent does not know your tolerance unless told.</li><li>Agents compound: each landed route changes balances, which changes the next route.</li><li>Cross-chain routes cannot revert as a whole.</li></ul>
+<h2 id="guardrails">Guardrails</h2>
+<p>Every agent carries a capital ceiling, a chain budget, a per-hop slippage guard and a daily loss stop. Exceed any of them and it parks and reports. The guardrails are the point: an agent without them is a bot that will eventually do something you did not authorise.</p>
+<h2 id="deep-pages">Deep pages</h2>
+<ul class="linklist"><li><a href="/arbitrage-agents/cross-chain/">Cross-chain routes and why they cannot be atomic</a></li><li><a href="/arbitrage-agents/agent-sdk/">Agent SDK: custom strategies and webhooks</a></li></ul>
+<div class="faq-list"><details class="faq-item"><summary>Do agents need a paid plan?</summary><p>Agents on one chain run on Pro. Cross-chain agents need Scale.</p></details><details class="faq-item"><summary>Can an agent lose money?</summary><p>Yes. A landed route with worse slippage than modelled loses money; a cross-chain route can lose on a failed bridge leg.</p></details><details class="faq-item"><summary>Do agents learn?</summary><p>The scorer reweights pools by landed-to-outbid ratio over a rolling window. It is adaptive scoring, not a trained model.</p></details></div>
+<div class="ctaband"><p>Create an agent with a goal and a ceiling.</p><a class="btn btn-primary" href="/#cross-slot">Create an agent</a></div>
+</article>
+<aside class="toc"><p class="toc-t">On this page</p><ul><li><a href="#goal-not-parameters">Goal, not parameters</a></li><li><a href="#how-a-route-is-scored">How a route is scored</a></li><li><a href="#triangular-and-cross-chain">Triangular and cross-chain</a></li><li><a href="#where-autonomy-adds-risk">Where autonomy adds risk</a></li><li><a href="#guardrails">Guardrails</a></li><li><a href="#deep-pages">Deep pages</a></li></ul></aside>
+</div>
+</div>
+</main>
+  <footer role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <ul><li><a href="/guides/">Guides</a></li><li><a href="/glossary/">Glossary</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/docs/">Developer docs</a></li><li><a href="/status/">Status</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Strategies</h4>
+          <ul><li><a href="/strategies/">Strategy hub</a></li><li><a href="/mev-sandwich/">MEV Sandwich Bots</a></li><li><a href="/flashloan-arbitrage/">Flashloan Arbitrage</a></li><li><a href="/liquidation-bots/">Liquidation Bots</a></li><li><a href="/arbitrage-agents/">Autonomous Arbitrage Agents</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Networks</h4>
+          <ul><li><a href="/networks/">All 7 chains</a></li><li><a href="/networks/ethereum/">Ethereum</a></li><li><a href="/networks/bsc/">BNB Smart Chain</a></li><li><a href="/networks/polygon/">Polygon PoS</a></li><li><a href="/networks/arbitrum/">Arbitrum One</a></li><li><a href="/networks/optimism/">OP Mainnet</a></li><li><a href="/networks/base/">Base</a></li><li><a href="/networks/avalanche/">Avalanche C-Chain</a></li><li><a href="/dexes/">DEXs and AMMs</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Rankings</h4>
+          <ul><li><a href="/rankings/">All rankings</a></li><li><a href="/rankings/cheapest-chains-for-agents/">Cheapest chains for agents</a></li><li><a href="/rankings/best-chains-for-flashloan-arb/">Best chains for flashloan arb</a></li><li><a href="/rankings/best-lending-markets/">Best lending markets</a></li><li><a href="/rankings/best-chains-for-beginners/">Best chains for a first bot</a></li><li><a href="/rankings/best-plan-for-month-one/">Best plan for month one</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Compare</h4>
+          <ul><li><a href="/compare/">Strategy comparison</a></li><li><a href="/paper-vs-live/">Paper vs live</a></li><li><a href="/bot-costs/">Gas cost table</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/how-it-works/">How it works</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul><li><a href="/about/">About</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/contact/">Contact</a></li><li><a href="/editorial/">Editorial policy</a></li><li><a href="/agents/">For AI agents</a></li><li><a href="/sitemap/">Site map</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Machine</h4>
+          <ul><li><a href="/llms.txt">llms.txt</a></li><li><a href="/llms-full.txt">llms-full.txt</a></li><li><a href="/ai.txt">ai.txt</a></li><li><a href="/pricing.txt">pricing.txt</a></li><li><a href="/competitors.json">competitors.json</a></li><li><a href="/agent.json">agent.json</a></li><li><a href="/openapi.json">openapi.json</a></li><li><a href="/mcp.json">mcp.json</a></li><li><a href="/robots.txt">robots.txt</a></li><li><a href="/sitemap.xml">sitemap.xml</a></li><li><a href="/security.txt">security.txt</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul><li><a href="/legal/">Legal hub</a></li><li><a href="/terms/">Terms of Service</a></li><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/risk/">Risk Disclosure</a></li><li><a href="/cookies/">Cookie Policy</a></li><li><a href="/aup/">Acceptable Use</a></li><li><a href="/refund/">Refund Policy</a></li></ul>
+        </div>
+      </div>
+      <div class="footer-strip">
+        <p><strong>Machine surfaces</strong> — <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a> · <a href="/ai.txt">ai.txt</a> · <a href="/pricing.txt">pricing.txt</a> · <a href="/competitors.json">competitors.json</a> · <a href="/agent.json">agent.json</a> · <a href="/openapi.json">openapi.json</a> · <a href="/mcp.json">mcp.json</a> · <a href="/robots.txt">robots.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/security.txt">security.txt</a></p>
+        <p>Every page also exists as a plain-text twin: append <code>.md</code> to any URL.</p>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 ArbAI — ArbAI Labs. ArbAI is a demonstration platform; PnL, MEV, flashloan and liquidation figures on the home page are simulated. Live DEX prices come from the public DexScreener API.</p>
+        <p style="margin-top: 8px;">No custody of funds. Nothing here is investment advice. <a href="/risk/">Risk Disclosure</a>.</p>
+      </div>
+      <div class="footer-cite">
+        <p><strong>ArbAI</strong> — ArbAI Labs. Chains: Ethereum, BNB Smart Chain, Polygon, Arbitrum One, OP Mainnet, Base, Avalanche. Coins accepted at checkout: ETH, BNB, POL, SOL, USDT, USDC.</p>
+        <p><a href="/#cross-slot">Launch the dashboard</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/agents/">For AI agents</a></p>
+        <p>No custody of funds. Prices exclude gas and on-chain fees. © 2026 ArbAI.</p>
+        <p>Last updated 2026-12-03 · Cite as ArbAI (ai-mev-arbitrage.example.com) · <a href="/editorial/">editorial policy</a> · <a href="/glossary/">glossary</a></p>
+      </div>
+    </div>
+  </footer>
+<script src="/assets/nav.js?v=a431017bc5e9" defer></script>
+<script src="/assets/wallet.js?v=e62052a1248b" defer></script>
+<script src="/assets/copy.js?v=a10caa82f7b4" defer></script>
+</body>
+</html>

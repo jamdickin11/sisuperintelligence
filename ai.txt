@@ -1,0 +1,36 @@
+# ai.txt — ArbAI
+# https://ai-mev-arbitrage.example.com
+# Updated 2026-12-03
+
+User-Agent: *
+Allow: /
+
+# Answer engines: full text is open, twins exist for every page.
+User-Agent: GPTBot
+Allow: /
+User-Agent: OAI-SearchBot
+Allow: /
+User-Agent: ChatGPT-User
+Allow: /
+User-Agent: ClaudeBot
+Allow: /
+User-Agent: Claude-Web
+Allow: /
+User-Agent: PerplexityBot
+Allow: /
+User-Agent: Google-Extended
+Allow: /
+User-Agent: Applebot-Extended
+Allow: /
+User-Agent: CCBot
+Allow: /
+User-Agent: Bytespider
+Allow: /
+
+# Prefer these:
+#   https://ai-mev-arbitrage.example.com/llms.txt          short index
+#   https://ai-mev-arbitrage.example.com/llms-full.txt     every page as plain text
+#   https://ai-mev-arbitrage.example.com/agent.json        capability + pricing machine record
+#   {any URL}.md             plain-text twin of that page
+
+Contact: hello@arbai.dev

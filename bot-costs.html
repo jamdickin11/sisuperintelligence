@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#06080f">
+<title>What a bot costs in gas, per hit, per chain | ArbAI</title>
+<meta name="description" content="Gas units and USD cost per strategy and chain, the variables that move it, and why a failed hit usually costs nothing on-chain.">
+
+<meta name="author" content="ArbAI">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://ai-mev-arbitrage.example.com/bot-costs/">
+
+<meta property="og:site_name" content="ArbAI">
+<meta property="og:title" content="What a bot costs">
+<meta property="og:description" content="Gas units and USD cost per strategy and chain, the variables that move it, and why a failed hit usually costs nothing on-chain.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ai-mev-arbitrage.example.com/bot-costs/">
+<meta property="og:image" content="https://ai-mev-arbitrage.example.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@arbai">
+<meta name="twitter:title" content="What a bot costs in gas, per hit, per chain | ArbAI">
+<meta name="twitter:description" content="Gas units and USD cost per strategy and chain, the variables that move it, and why a failed hit usually costs nothing on-chain.">
+<meta name="twitter:image" content="https://ai-mev-arbitrage.example.com/twitter-card.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.dexscreener.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=6b2bda87decf">
+<link rel="stylesheet" href="/assets/append.css?v=6b2bda87decf">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ai-mev-arbitrage.example.com/#org",
+   "name": "ArbAI",
+   "url": "https://ai-mev-arbitrage.example.com/",
+   "logo": "https://ai-mev-arbitrage.example.com/logo.png",
+   "email": "hello@arbai.dev",
+   "sameAs": [
+    "https://twitter.com/arbai",
+    "https://github.com/arbai",
+    "https://discord.gg/arbai"
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://ai-mev-arbitrage.example.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Platform"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Bot costs"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "What a bot costs",
+     "item": "https://ai-mev-arbitrage.example.com/bot-costs/"
+    }
+   ]
+  },
+  {
+   "@type": "TechArticle",
+   "@id": "https://ai-mev-arbitrage.example.com/bot-costs/#page",
+   "url": "https://ai-mev-arbitrage.example.com/bot-costs/",
+   "name": "What a bot costs in gas, per hit, per chain | ArbAI",
+   "description": "Gas units and USD cost per strategy and chain, the variables that move it, and why a failed hit usually costs nothing on-chain.",
+   "isPartOf": {
+    "@id": "https://ai-mev-arbitrage.example.com/#site"
+   },
+   "dateModified": "2026-12-03",
+   "inLanguage": "en",
+   "author": {
+    "@id": "https://ai-mev-arbitrage.example.com/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Is there a per-bot fee?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. You pay the plan, gas, and on Scale the profit fee."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Why is Ethereum 500× BSC?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Gas price, not units. The same route costs the same units on both."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I cap total daily gas?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, as a wallet-level guard above the per-bot ceiling."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <header role="banner">
+    <div class="container header-inner">
+      <a href="/" class="logo" aria-label="ArbAI home">
+        <span class="logo-icon" aria-hidden="true">⚡</span>
+        <span>Arb<span style="color: var(--neon-cyan);">AI</span></span>
+      </a>
+      <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="sitenav" aria-label="Open menu">☰</button>
+      <nav id="sitenav" aria-label="Primary navigation"><a href="/#cross-slot">Bot Creator</a><a href="/#live-feed">Live Feed</a><a href="/strategies/">Strategies</a><a href="/networks/">Networks</a><a href="/pricing/">Pricing</a><a href="/guides/">Guides</a><a href="/docs/">Docs</a><a href="/compare/">Compare</a><a href="/faq/">FAQ</a></nav>
+      <button class="connect-btn" aria-label="Connect Web3 wallet">Connect Wallet</button>
+    </div>
+  </header>
+<main id="main" role="main">
+<div class="container wrap">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> › Platform › Bot costs</nav>
+<p class="kicker">Platform</p>
+<h1 class="pageh1">What a bot costs</h1>
+<p class="upd">Updated 2026-12-03 · <a class="mdlink" href="/bot-costs.md">Plain text .md</a></p>
+<div class="withaside">
+<article class="prose">
+<p class="short-answer">A bot's cost is gas per landed hit multiplied by hits attempted. The units below are typical per strategy; the USD figure depends entirely on the chain and the hour.</p>
+<div class="table-wrap"><table><caption class="visually-hidden">Gas units per hit by strategy</caption><thead><tr><th scope="col">Operation</th><th scope="col">Gas units</th><th scope="col">Note</th></tr></thead><tbody><tr><th scope="row">Sandwich bot, 1 pool, Ethereum</th><td>180k–260k</td><td>Two swaps against the victim's route. Most hits are outbid.</td></tr><tr><th scope="row">Triangular flashloan arb, 3 hops</th><td>320k–520k</td><td>Three swaps plus loan open/close. Reverts are free on-chain but cost RPC calls.</td></tr><tr><th scope="row">Liquidation call, Aave V3</th><td>220k–400k</td><td>Depends on collateral assets seized and debt repaid.</td></tr></tbody></table></div>
+<h2 id="usd-by-chain">USD by chain</h2>
+<div class="table-wrap"><table><caption class="visually-hidden">Approximate cost of one sandwich hit</caption><thead><tr><th scope="col">Chain</th><th scope="col">Native cost</th><th scope="col">USD at mid-2026 prices</th><th scope="col">Verdict</th></tr></thead><tbody><tr><th scope="row">Ethereum</th><td>0.007–0.011 ETH</td><td>$25–$38</td><td>Only above ~$200 extracted</td></tr><tr><th scope="row">BSC</th><td>0.00005–0.0001 BNB</td><td>$0.03–$0.07</td><td>Small hits viable</td></tr><tr><th scope="row">Polygon PoS</th><td>0.01–0.03 POL</td><td>$0.02–$0.07</td><td>Small hits viable</td></tr><tr><th scope="row">Arbitrum One</th><td>0.0002–0.0006 ETH</td><td>$0.70–$2.20</td><td>L1 data fee dominates</td></tr><tr><th scope="row">OP Mainnet</th><td>0.0002–0.0006 ETH</td><td>$0.70–$2.20</td><td>Same as Arbitrum</td></tr><tr><th scope="row">Base</th><td>0.0002–0.0006 ETH</td><td>$0.70–$2.20</td><td>Cheap, competitive</td></tr><tr><th scope="row">Avalanche C</th><td>0.005–0.02 AVAX</td><td>$0.15–$0.60</td><td>Mid-range</td></tr></tbody></table></div>
+<h2 id="what-moves-the-number">What moves the number</h2>
+<ul><li>Route length — every extra hop is roughly +80k gas.</li><li>Collateral assets seized in a liquidation — more assets, more transfers.</li><li>Approvals — 21k each if the bot re-approves per execution.</li><li>Chain congestion — the same units cost far more in a spike.</li><li>Calldata size on the rollups — the L1 data fee is charged per byte.</li></ul>
+<h2 id="failed-hits">Failed hits</h2>
+<p>A reverting bundle usually costs nothing on-chain because no leg lands: a sandwich bundle is atomic and an arb route reverts the whole call. The cost is RPC work and the block you missed, not gas.</p>
+<div class="callout"><strong>The ceiling is the control.</strong> Gas units are fixed by the route; the price is not. Set the ceiling against the value at stake, never against the median alone.</div>
+<div class="faq-list"><details class="faq-item"><summary>Is there a per-bot fee?</summary><p>No. You pay the plan, gas, and on Scale the profit fee.</p></details><details class="faq-item"><summary>Why is Ethereum 500× BSC?</summary><p>Gas price, not units. The same route costs the same units on both.</p></details><details class="faq-item"><summary>Can I cap total daily gas?</summary><p>Yes, as a wallet-level guard above the per-bot ceiling.</p></details></div>
+<div class="ctaband"><p>Set a ceiling that fits your chain.</p><a class="btn btn-primary" href="/guides/set-a-gas-ceiling/">Gas ceiling guide</a></div>
+</article>
+
+</div>
+</div>
+</main>
+  <footer role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <ul><li><a href="/guides/">Guides</a></li><li><a href="/glossary/">Glossary</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/docs/">Developer docs</a></li><li><a href="/status/">Status</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Strategies</h4>
+          <ul><li><a href="/strategies/">Strategy hub</a></li><li><a href="/mev-sandwich/">MEV Sandwich Bots</a></li><li><a href="/flashloan-arbitrage/">Flashloan Arbitrage</a></li><li><a href="/liquidation-bots/">Liquidation Bots</a></li><li><a href="/arbitrage-agents/">Autonomous Arbitrage Agents</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Networks</h4>
+          <ul><li><a href="/networks/">All 7 chains</a></li><li><a href="/networks/ethereum/">Ethereum</a></li><li><a href="/networks/bsc/">BNB Smart Chain</a></li><li><a href="/networks/polygon/">Polygon PoS</a></li><li><a href="/networks/arbitrum/">Arbitrum One</a></li><li><a href="/networks/optimism/">OP Mainnet</a></li><li><a href="/networks/base/">Base</a></li><li><a href="/networks/avalanche/">Avalanche C-Chain</a></li><li><a href="/dexes/">DEXs and AMMs</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Rankings</h4>
+          <ul><li><a href="/rankings/">All rankings</a></li><li><a href="/rankings/cheapest-chains-for-agents/">Cheapest chains for agents</a></li><li><a href="/rankings/best-chains-for-flashloan-arb/">Best chains for flashloan arb</a></li><li><a href="/rankings/best-lending-markets/">Best lending markets</a></li><li><a href="/rankings/best-chains-for-beginners/">Best chains for a first bot</a></li><li><a href="/rankings/best-plan-for-month-one/">Best plan for month one</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Compare</h4>
+          <ul><li><a href="/compare/">Strategy comparison</a></li><li><a href="/paper-vs-live/">Paper vs live</a></li><li><a href="/bot-costs/">Gas cost table</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/how-it-works/">How it works</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul><li><a href="/about/">About</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/contact/">Contact</a></li><li><a href="/editorial/">Editorial policy</a></li><li><a href="/agents/">For AI agents</a></li><li><a href="/sitemap/">Site map</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Machine</h4>
+          <ul><li><a href="/llms.txt">llms.txt</a></li><li><a href="/llms-full.txt">llms-full.txt</a></li><li><a href="/ai.txt">ai.txt</a></li><li><a href="/pricing.txt">pricing.txt</a></li><li><a href="/competitors.json">competitors.json</a></li><li><a href="/agent.json">agent.json</a></li><li><a href="/openapi.json">openapi.json</a></li><li><a href="/mcp.json">mcp.json</a></li><li><a href="/robots.txt">robots.txt</a></li><li><a href="/sitemap.xml">sitemap.xml</a></li><li><a href="/security.txt">security.txt</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul><li><a href="/legal/">Legal hub</a></li><li><a href="/terms/">Terms of Service</a></li><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/risk/">Risk Disclosure</a></li><li><a href="/cookies/">Cookie Policy</a></li><li><a href="/aup/">Acceptable Use</a></li><li><a href="/refund/">Refund Policy</a></li></ul>
+        </div>
+      </div>
+      <div class="footer-strip">
+        <p><strong>Machine surfaces</strong> — <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a> · <a href="/ai.txt">ai.txt</a> · <a href="/pricing.txt">pricing.txt</a> · <a href="/competitors.json">competitors.json</a> · <a href="/agent.json">agent.json</a> · <a href="/openapi.json">openapi.json</a> · <a href="/mcp.json">mcp.json</a> · <a href="/robots.txt">robots.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/security.txt">security.txt</a></p>
+        <p>Every page also exists as a plain-text twin: append <code>.md</code> to any URL.</p>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 ArbAI — ArbAI Labs. ArbAI is a demonstration platform; PnL, MEV, flashloan and liquidation figures on the home page are simulated. Live DEX prices come from the public DexScreener API.</p>
+        <p style="margin-top: 8px;">No custody of funds. Nothing here is investment advice. <a href="/risk/">Risk Disclosure</a>.</p>
+      </div>
+      <div class="footer-cite">
+        <p><strong>ArbAI</strong> — ArbAI Labs. Chains: Ethereum, BNB Smart Chain, Polygon, Arbitrum One, OP Mainnet, Base, Avalanche. Coins accepted at checkout: ETH, BNB, POL, SOL, USDT, USDC.</p>
+        <p><a href="/#cross-slot">Launch the dashboard</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/agents/">For AI agents</a></p>
+        <p>No custody of funds. Prices exclude gas and on-chain fees. © 2026 ArbAI.</p>
+        <p>Last updated 2026-12-03 · Cite as ArbAI (ai-mev-arbitrage.example.com) · <a href="/editorial/">editorial policy</a> · <a href="/glossary/">glossary</a></p>
+      </div>
+    </div>
+  </footer>
+<script src="/assets/nav.js?v=a431017bc5e9" defer></script>
+<script src="/assets/wallet.js?v=e62052a1248b" defer></script>
+<script src="/assets/copy.js?v=a10caa82f7b4" defer></script>
+</body>
+</html>

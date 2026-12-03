@@ -1,0 +1,111 @@
+{
+ "name": "ArbAI",
+ "url": "https://ai-mev-arbitrage.example.com/",
+ "updated": "2026-12-03",
+ "description": "ArbAI is a no-code dashboard for cross-slot AI trading bots on Ethereum, BSC, Polygon, Arbitrum, Optimism, Base and Avalanche. You pick a DEX, an AMM and a strategy; the bot scans, simulates and executes. Live DEX data comes from the public DexScreener API.",
+ "contact": "hello@arbai.dev",
+ "docs": "https://ai-mev-arbitrage.example.com/docs/",
+ "llms": "https://ai-mev-arbitrage.example.com/llms.txt",
+ "capabilities": [
+  {
+   "id": "mev-sandwich",
+   "name": "MEV Sandwich Bots",
+   "url": "https://ai-mev-arbitrage.example.com/mev-sandwich/"
+  },
+  {
+   "id": "flashloan-arbitrage",
+   "name": "Flashloan Arbitrage",
+   "url": "https://ai-mev-arbitrage.example.com/flashloan-arbitrage/"
+  },
+  {
+   "id": "liquidation-bots",
+   "name": "Liquidation Bots",
+   "url": "https://ai-mev-arbitrage.example.com/liquidation-bots/"
+  },
+  {
+   "id": "arbitrage-agents",
+   "name": "Autonomous Arbitrage Agents",
+   "url": "https://ai-mev-arbitrage.example.com/arbitrage-agents/"
+  }
+ ],
+ "chains": [
+  {
+   "id": 1,
+   "name": "Ethereum",
+   "slug": "ethereum"
+  },
+  {
+   "id": 56,
+   "name": "BNB Smart Chain",
+   "slug": "bsc"
+  },
+  {
+   "id": 137,
+   "name": "Polygon PoS",
+   "slug": "polygon"
+  },
+  {
+   "id": 42161,
+   "name": "Arbitrum One",
+   "slug": "arbitrum"
+  },
+  {
+   "id": 10,
+   "name": "OP Mainnet",
+   "slug": "optimism"
+  },
+  {
+   "id": 8453,
+   "name": "Base",
+   "slug": "base"
+  },
+  {
+   "id": 43114,
+   "name": "Avalanche C-Chain",
+   "slug": "avalanche"
+  }
+ ],
+ "pricing": {
+  "currency": "USD",
+  "file": "https://ai-mev-arbitrage.example.com/pricing.txt",
+  "plans": [
+   {
+    "name": "Simulate",
+    "price": "$0",
+    "period": "forever"
+   },
+   {
+    "name": "Pro",
+    "price": "$49",
+    "period": "per month"
+   },
+   {
+    "name": "Scale",
+    "price": "$199",
+    "period": "per month + 0.9% of realised profit"
+   }
+  ]
+ },
+ "access": {
+  "custody": "none",
+  "auth": "wallet signature",
+  "simulation": "free, no wallet"
+ },
+ "machine": {
+  "llms": "https://ai-mev-arbitrage.example.com/llms.txt",
+  "llms_full": "https://ai-mev-arbitrage.example.com/llms-full.txt",
+  "ai": "https://ai-mev-arbitrage.example.com/ai.txt",
+  "openapi": "https://ai-mev-arbitrage.example.com/openapi.json",
+  "competitors": "https://ai-mev-arbitrage.example.com/competitors.json",
+  "pricing": "https://ai-mev-arbitrage.example.com/pricing.txt",
+  "security": "https://ai-mev-arbitrage.example.com/security.txt",
+  "robots": "https://ai-mev-arbitrage.example.com/robots.txt",
+  "sitemap_index": "https://ai-mev-arbitrage.example.com/sitemap_index.xml",
+  "mcp": "https://ai-mev-arbitrage.example.com/mcp.json",
+  "sitemap": "https://ai-mev-arbitrage.example.com/sitemap.xml"
+ },
+ "notes": [
+  "PnL, MEV, flashloan and liquidation figures on the home page are simulated.",
+  "Live prices come from the public DexScreener API with no key."
+ ]
+}
