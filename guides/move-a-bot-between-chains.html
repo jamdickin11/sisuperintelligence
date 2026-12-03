@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#06080f">
+<title>Move a bot configuration from one chain to another | ArbAI</title>
+<meta name="description" content="Export, review, adjust and re-paper. The fields that do not transfer, the ones that silently break, and the safe sequence.">
+
+<meta name="author" content="ArbAI">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://ai-mev-arbitrage.example.com/guides/move-a-bot-between-chains/">
+
+<meta property="og:site_name" content="ArbAI">
+<meta property="og:title" content="Move a bot between chains">
+<meta property="og:description" content="Export, review, adjust and re-paper. The fields that do not transfer, the ones that silently break, and the safe sequence.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ai-mev-arbitrage.example.com/guides/move-a-bot-between-chains/">
+<meta property="og:image" content="https://ai-mev-arbitrage.example.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@arbai">
+<meta name="twitter:title" content="Move a bot configuration from one chain to another | ArbAI">
+<meta name="twitter:description" content="Export, review, adjust and re-paper. The fields that do not transfer, the ones that silently break, and the safe sequence.">
+<meta name="twitter:image" content="https://ai-mev-arbitrage.example.com/twitter-card.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.dexscreener.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=6b2bda87decf">
+<link rel="stylesheet" href="/assets/append.css?v=6b2bda87decf">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ai-mev-arbitrage.example.com/#org",
+   "name": "ArbAI",
+   "url": "https://ai-mev-arbitrage.example.com/",
+   "logo": "https://ai-mev-arbitrage.example.com/logo.png",
+   "email": "hello@arbai.dev",
+   "sameAs": [
+    "https://twitter.com/arbai",
+    "https://github.com/arbai",
+    "https://discord.gg/arbai"
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://ai-mev-arbitrage.example.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Guides",
+     "item": "https://ai-mev-arbitrage.example.com/guides/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Move a bot between chains"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "Move a bot between chains",
+     "item": "https://ai-mev-arbitrage.example.com/guides/move-a-bot-between-chains/"
+    }
+   ]
+  },
+  {
+   "@type": "HowTo",
+   "@id": "https://ai-mev-arbitrage.example.com/guides/move-a-bot-between-chains/#page",
+   "url": "https://ai-mev-arbitrage.example.com/guides/move-a-bot-between-chains/",
+   "name": "Move a bot configuration from one chain to another | ArbAI",
+   "description": "Export, review, adjust and re-paper. The fields that do not transfer, the ones that silently break, and the safe sequence.",
+   "isPartOf": {
+    "@id": "https://ai-mev-arbitrage.example.com/#site"
+   },
+   "dateModified": "2026-12-03",
+   "inLanguage": "en",
+   "author": {
+    "@id": "https://ai-mev-arbitrage.example.com/#org"
+   },
+   "step": [
+    {
+     "@type": "HowToStep",
+     "name": "Export the bot as JSON",
+     "text": "Wallet page, bot detail, Export."
+    },
+    {
+     "@type": "HowToStep",
+     "name": "Import on the target chain",
+     "text": "Fields that are chain-specific are blanked for review: DEX, pair addresses, gas ceiling."
+    },
+    {
+     "@type": "HowToStep",
+     "name": "Re-pick the venue",
+     "text": "A DEX on one chain does not exist on another. Pick from the target chain's list."
+    },
+    {
+     "@type": "HowToStep",
+     "name": "Rescale the gas ceiling",
+     "text": "Copying a BSC ceiling to Ethereum gives a bot that never lands; the reverse overpays by 50×."
+    },
+    {
+     "@type": "HowToStep",
+     "name": "Re-check the slippage model",
+     "text": "The AMM version may not exist on the target chain — V3 pairs need a different guard than V2."
+    },
+    {
+     "@type": "HowToStep",
+     "name": "Re-paper for a week",
+     "text": "Real blocks on the new chain are not the same blocks. The ledger from the old chain does not transfer evidence."
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Can one bot run on two chains?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Not a single bot — nonce and gas collide. Two bots, one per chain, or an agent with per-leg bots."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does the wallet move too?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. The wallet must hold the destination chain's native token for gas."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <header role="banner">
+    <div class="container header-inner">
+      <a href="/" class="logo" aria-label="ArbAI home">
+        <span class="logo-icon" aria-hidden="true">⚡</span>
+        <span>Arb<span style="color: var(--neon-cyan);">AI</span></span>
+      </a>
+      <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="sitenav" aria-label="Open menu">☰</button>
+      <nav id="sitenav" aria-label="Primary navigation"><a href="/#cross-slot">Bot Creator</a><a href="/#live-feed">Live Feed</a><a href="/strategies/">Strategies</a><a href="/networks/">Networks</a><a href="/pricing/">Pricing</a><a href="/guides/">Guides</a><a href="/docs/">Docs</a><a href="/compare/">Compare</a><a href="/faq/">FAQ</a></nav>
+      <button class="connect-btn" aria-label="Connect Web3 wallet">Connect Wallet</button>
+    </div>
+  </header>
+<main id="main" role="main">
+<div class="container wrap">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/guides/">Guides</a> › Move a bot between chains</nav>
+<p class="kicker">Guide</p>
+<h1 class="pageh1">Move a bot between chains</h1>
+<p class="upd">Updated 2026-12-03 · <a class="mdlink" href="/guides/move-a-bot-between-chains.md">Plain text .md</a></p>
+<div class="withaside">
+<article class="prose">
+<p class="short-answer">A bot configuration exports as JSON and imports elsewhere, but a chain change is not a copy: gas units, token decimals, DEX addresses and slippage models all differ. Import and review, never import and start.</p>
+<h2 id="procedure">Procedure</h2>
+<div class="steps"><article class="step"><span class="stepno">1</span><h3>Export the bot as JSON</h3><p>Wallet page, bot detail, Export.</p></article><article class="step"><span class="stepno">2</span><h3>Import on the target chain</h3><p>Fields that are chain-specific are blanked for review: DEX, pair addresses, gas ceiling.</p></article><article class="step"><span class="stepno">3</span><h3>Re-pick the venue</h3><p>A DEX on one chain does not exist on another. Pick from the target chain's list.</p></article><article class="step"><span class="stepno">4</span><h3>Rescale the gas ceiling</h3><p>Copying a BSC ceiling to Ethereum gives a bot that never lands; the reverse overpays by 50×.</p></article><article class="step"><span class="stepno">5</span><h3>Re-check the slippage model</h3><p>The AMM version may not exist on the target chain — V3 pairs need a different guard than V2.</p></article><article class="step"><span class="stepno">6</span><h3>Re-paper for a week</h3><p>Real blocks on the new chain are not the same blocks. The ledger from the old chain does not transfer evidence.</p></article></div>
+<h2 id="fields-that-do-not-transfer">Fields that do not transfer</h2>
+<ul><li>DEX and venue addresses.</li><li>Pair addresses (a namesake token on another chain has a different contract).</li><li>Gas ceiling and tip strategy.</li><li>Loan source — a source may not exist on the target chain.</li><li>Slippage guard when the AMM model changes.</li></ul>
+<h2 id="fields-that-do-transfer">Fields that do transfer</h2>
+<p>Strategy type, profit floor in USD, revert breaker, route allow-list intent, wallet and approval mode. The intent is portable; the addresses are not.</p>
+<h2 id="why-re-paper">Why re-paper</h2>
+<p>A BSC pool at 3 gwei and an Ethereum pool at 40 gwei are different economics even for the same pair and token. The ledger that justified the bot on chain one has no bearing on chain two.</p>
+<div class="callout"><strong>Namesake tokens.</strong> A token with the same ticker on another chain is a different contract. Confirm the address before importing a pair.</div>
+<h2 id="questions">Questions</h2>
+<div class="faq-list"><details class="faq-item"><summary>Can one bot run on two chains?</summary><p>Not a single bot — nonce and gas collide. Two bots, one per chain, or an agent with per-leg bots.</p></details><details class="faq-item"><summary>Does the wallet move too?</summary><p>No. The wallet must hold the destination chain's native token for gas.</p></details></div>
+<div class="ctaband"><p>All eight guides, in reading order.</p><a class="btn btn-primary" href="/guides/">Guide index</a></div>
+</article>
+<aside class="toc"><p class="toc-t">On this page</p><ul><li><a href="#procedure">Procedure</a></li><li><a href="#fields-that-do-not-transfer">Fields that do not transfer</a></li><li><a href="#fields-that-do-transfer">Fields that do transfer</a></li><li><a href="#why-re-paper">Why re-paper</a></li><li><a href="#questions">Questions</a></li></ul></aside>
+</div>
+</div>
+</main>
+  <footer role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <ul><li><a href="/guides/">Guides</a></li><li><a href="/glossary/">Glossary</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/docs/">Developer docs</a></li><li><a href="/status/">Status</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Strategies</h4>
+          <ul><li><a href="/strategies/">Strategy hub</a></li><li><a href="/mev-sandwich/">MEV Sandwich Bots</a></li><li><a href="/flashloan-arbitrage/">Flashloan Arbitrage</a></li><li><a href="/liquidation-bots/">Liquidation Bots</a></li><li><a href="/arbitrage-agents/">Autonomous Arbitrage Agents</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Networks</h4>
+          <ul><li><a href="/networks/">All 7 chains</a></li><li><a href="/networks/ethereum/">Ethereum</a></li><li><a href="/networks/bsc/">BNB Smart Chain</a></li><li><a href="/networks/polygon/">Polygon PoS</a></li><li><a href="/networks/arbitrum/">Arbitrum One</a></li><li><a href="/networks/optimism/">OP Mainnet</a></li><li><a href="/networks/base/">Base</a></li><li><a href="/networks/avalanche/">Avalanche C-Chain</a></li><li><a href="/dexes/">DEXs and AMMs</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Rankings</h4>
+          <ul><li><a href="/rankings/">All rankings</a></li><li><a href="/rankings/cheapest-chains-for-agents/">Cheapest chains for agents</a></li><li><a href="/rankings/best-chains-for-flashloan-arb/">Best chains for flashloan arb</a></li><li><a href="/rankings/best-lending-markets/">Best lending markets</a></li><li><a href="/rankings/best-chains-for-beginners/">Best chains for a first bot</a></li><li><a href="/rankings/best-plan-for-month-one/">Best plan for month one</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Compare</h4>
+          <ul><li><a href="/compare/">Strategy comparison</a></li><li><a href="/paper-vs-live/">Paper vs live</a></li><li><a href="/bot-costs/">Gas cost table</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/how-it-works/">How it works</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul><li><a href="/about/">About</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/contact/">Contact</a></li><li><a href="/editorial/">Editorial policy</a></li><li><a href="/agents/">For AI agents</a></li><li><a href="/sitemap/">Site map</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Machine</h4>
+          <ul><li><a href="/llms.txt">llms.txt</a></li><li><a href="/llms-full.txt">llms-full.txt</a></li><li><a href="/ai.txt">ai.txt</a></li><li><a href="/pricing.txt">pricing.txt</a></li><li><a href="/competitors.json">competitors.json</a></li><li><a href="/agent.json">agent.json</a></li><li><a href="/openapi.json">openapi.json</a></li><li><a href="/mcp.json">mcp.json</a></li><li><a href="/robots.txt">robots.txt</a></li><li><a href="/sitemap.xml">sitemap.xml</a></li><li><a href="/security.txt">security.txt</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul><li><a href="/legal/">Legal hub</a></li><li><a href="/terms/">Terms of Service</a></li><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/risk/">Risk Disclosure</a></li><li><a href="/cookies/">Cookie Policy</a></li><li><a href="/aup/">Acceptable Use</a></li><li><a href="/refund/">Refund Policy</a></li></ul>
+        </div>
+      </div>
+      <div class="footer-strip">
+        <p><strong>Machine surfaces</strong> — <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a> · <a href="/ai.txt">ai.txt</a> · <a href="/pricing.txt">pricing.txt</a> · <a href="/competitors.json">competitors.json</a> · <a href="/agent.json">agent.json</a> · <a href="/openapi.json">openapi.json</a> · <a href="/mcp.json">mcp.json</a> · <a href="/robots.txt">robots.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/security.txt">security.txt</a></p>
+        <p>Every page also exists as a plain-text twin: append <code>.md</code> to any URL.</p>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 ArbAI — ArbAI Labs. ArbAI is a demonstration platform; PnL, MEV, flashloan and liquidation figures on the home page are simulated. Live DEX prices come from the public DexScreener API.</p>
+        <p style="margin-top: 8px;">No custody of funds. Nothing here is investment advice. <a href="/risk/">Risk Disclosure</a>.</p>
+      </div>
+      <div class="footer-cite">
+        <p><strong>ArbAI</strong> — ArbAI Labs. Chains: Ethereum, BNB Smart Chain, Polygon, Arbitrum One, OP Mainnet, Base, Avalanche. Coins accepted at checkout: ETH, BNB, POL, SOL, USDT, USDC.</p>
+        <p><a href="/#cross-slot">Launch the dashboard</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/agents/">For AI agents</a></p>
+        <p>No custody of funds. Prices exclude gas and on-chain fees. © 2026 ArbAI.</p>
+        <p>Last updated 2026-12-03 · Cite as ArbAI (ai-mev-arbitrage.example.com) · <a href="/editorial/">editorial policy</a> · <a href="/glossary/">glossary</a></p>
+      </div>
+    </div>
+  </footer>
+<script src="/assets/nav.js?v=a431017bc5e9" defer></script>
+<script src="/assets/wallet.js?v=e62052a1248b" defer></script>
+<script src="/assets/copy.js?v=a10caa82f7b4" defer></script>
+</body>
+</html>

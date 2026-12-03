@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#06080f">
+<title>Audit an arbitrage route before you trust the bot's quote | ArbAI</title>
+<meta name="description" content="Depth on both venues, fee tiers, loan fee, gas, slippage at size and the block the quote came from. Seven checks that catch a route a bot thinks is profitable.">
+
+<meta name="author" content="ArbAI">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://ai-mev-arbitrage.example.com/guides/audit-a-route/">
+
+<meta property="og:site_name" content="ArbAI">
+<meta property="og:title" content="Audit a route">
+<meta property="og:description" content="Depth on both venues, fee tiers, loan fee, gas, slippage at size and the block the quote came from. Seven checks that catch a route a bot thinks is profitable.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ai-mev-arbitrage.example.com/guides/audit-a-route/">
+<meta property="og:image" content="https://ai-mev-arbitrage.example.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@arbai">
+<meta name="twitter:title" content="Audit an arbitrage route before you trust the bot's quote | ArbAI">
+<meta name="twitter:description" content="Depth on both venues, fee tiers, loan fee, gas, slippage at size and the block the quote came from. Seven checks that catch a route a bot thinks is profitable.">
+<meta name="twitter:image" content="https://ai-mev-arbitrage.example.com/twitter-card.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.dexscreener.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=6b2bda87decf">
+<link rel="stylesheet" href="/assets/append.css?v=6b2bda87decf">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ai-mev-arbitrage.example.com/#org",
+   "name": "ArbAI",
+   "url": "https://ai-mev-arbitrage.example.com/",
+   "logo": "https://ai-mev-arbitrage.example.com/logo.png",
+   "email": "hello@arbai.dev",
+   "sameAs": [
+    "https://twitter.com/arbai",
+    "https://github.com/arbai",
+    "https://discord.gg/arbai"
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://ai-mev-arbitrage.example.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Guides",
+     "item": "https://ai-mev-arbitrage.example.com/guides/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Audit a route"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "Audit a route",
+     "item": "https://ai-mev-arbitrage.example.com/guides/audit-a-route/"
+    }
+   ]
+  },
+  {
+   "@type": "HowTo",
+   "@id": "https://ai-mev-arbitrage.example.com/guides/audit-a-route/#page",
+   "url": "https://ai-mev-arbitrage.example.com/guides/audit-a-route/",
+   "name": "Audit an arbitrage route before you trust the bot's quote | ArbAI",
+   "description": "Depth on both venues, fee tiers, loan fee, gas, slippage at size and the block the quote came from. Seven checks that catch a route a bot thinks is profitable.",
+   "isPartOf": {
+    "@id": "https://ai-mev-arbitrage.example.com/#site"
+   },
+   "dateModified": "2026-12-03",
+   "inLanguage": "en",
+   "author": {
+    "@id": "https://ai-mev-arbitrage.example.com/#org"
+   },
+   "step": [
+    {
+     "@type": "HowToStep",
+     "name": "Check the block of the quote",
+     "text": "A quote older than three blocks on a fast chain is stale; re-quote."
+    },
+    {
+     "@type": "HowToStep",
+     "name": "Check depth on the exit venue",
+     "text": "The exit is where slippage lands. Depth above 20× route size or drop the route."
+    },
+    {
+     "@type": "HowToStep",
+     "name": "Check both fee tiers",
+     "text": "Total fee on the two legs should be under half the spread at the minimum."
+    },
+    {
+     "@type": "HowToStep",
+     "name": "Check the loan fee",
+     "text": "A 5 bps Aave fee against a 7 bps spread leaves 2 bps before gas."
+    },
+    {
+     "@type": "HowToStep",
+     "name": "Check gas in USD",
+     "text": "Route length × current gas price. If gas is more than a third of the spread, the route is marginal."
+    },
+    {
+     "@type": "HowToStep",
+     "name": "Check the slippage model",
+     "text": "V3 needs tick-boundary checks, bins need step checks, StableSwap needs imbalance checks."
+    },
+    {
+     "@type": "HowToStep",
+     "name": "Check the exit for competition",
+     "text": "Landed-to-outbid on the exit pool. A hot exit pool closes the route before you land."
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Can the bot re-check automatically?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes — on Scale, the guard set can include a depth re-check at submission."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What is a reasonable spread?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Above 40 bps on a two-hop route at affordable gas; below that, fees eat it."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <header role="banner">
+    <div class="container header-inner">
+      <a href="/" class="logo" aria-label="ArbAI home">
+        <span class="logo-icon" aria-hidden="true">⚡</span>
+        <span>Arb<span style="color: var(--neon-cyan);">AI</span></span>
+      </a>
+      <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="sitenav" aria-label="Open menu">☰</button>
+      <nav id="sitenav" aria-label="Primary navigation"><a href="/#cross-slot">Bot Creator</a><a href="/#live-feed">Live Feed</a><a href="/strategies/">Strategies</a><a href="/networks/">Networks</a><a href="/pricing/">Pricing</a><a href="/guides/">Guides</a><a href="/docs/">Docs</a><a href="/compare/">Compare</a><a href="/faq/">FAQ</a></nav>
+      <button class="connect-btn" aria-label="Connect Web3 wallet">Connect Wallet</button>
+    </div>
+  </header>
+<main id="main" role="main">
+<div class="container wrap">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/guides/">Guides</a> › Audit a route</nav>
+<p class="kicker">Guide</p>
+<h1 class="pageh1">Audit a route</h1>
+<p class="upd">Updated 2026-12-03 · <a class="mdlink" href="/guides/audit-a-route.md">Plain text .md</a></p>
+<div class="withaside">
+<article class="prose">
+<p class="short-answer">A route quote is a model, not a fact. Before you raise a bot's size onto a route, check the inputs the model used — especially depth, which is what makes a small profitable route fail at scale.</p>
+<h2 id="procedure">Procedure</h2>
+<div class="steps"><article class="step"><span class="stepno">1</span><h3>Check the block of the quote</h3><p>A quote older than three blocks on a fast chain is stale; re-quote.</p></article><article class="step"><span class="stepno">2</span><h3>Check depth on the exit venue</h3><p>The exit is where slippage lands. Depth above 20× route size or drop the route.</p></article><article class="step"><span class="stepno">3</span><h3>Check both fee tiers</h3><p>Total fee on the two legs should be under half the spread at the minimum.</p></article><article class="step"><span class="stepno">4</span><h3>Check the loan fee</h3><p>A 5 bps Aave fee against a 7 bps spread leaves 2 bps before gas.</p></article><article class="step"><span class="stepno">5</span><h3>Check gas in USD</h3><p>Route length × current gas price. If gas is more than a third of the spread, the route is marginal.</p></article><article class="step"><span class="stepno">6</span><h3>Check the slippage model</h3><p>V3 needs tick-boundary checks, bins need step checks, StableSwap needs imbalance checks.</p></article><article class="step"><span class="stepno">7</span><h3>Check the exit for competition</h3><p>Landed-to-outbid on the exit pool. A hot exit pool closes the route before you land.</p></article></div>
+<h2 id="why-depth-is-the-trap">Why depth is the trap</h2>
+<p>A bot quotes a route at the size you gave it and reports it profitable. Raise the size and the same route loses. The quote is correct at the size; the profitability is not scale-invariant.</p>
+<h2 id="the-arithmetic">The arithmetic</h2>
+<p>Spread must exceed loan fee + two pool fees + gas + slippage at size. At 20 bps spread, 5 bps loan and 10 bps of fees, the spread is gone before gas — the route needs a wider spread or lower fees, not a bigger loan.</p>
+<h2 id="when-a-route-is-worth-a-manual-look">When a route is worth a manual look</h2>
+<ul><li>Net above five times gas.</li><li>Depth above 20× size on the exit.</li><li>Exit pool outbid rate under 40%.</li><li>Both venues modelled with the right AMM version.</li></ul>
+<h2 id="a-route-that-fails-one-check">A route that fails one check</h2>
+<p>Do not lower the guard to make it pass. Lower the size or pick another exit venue.</p>
+<h2 id="questions">Questions</h2>
+<div class="faq-list"><details class="faq-item"><summary>Can the bot re-check automatically?</summary><p>Yes — on Scale, the guard set can include a depth re-check at submission.</p></details><details class="faq-item"><summary>What is a reasonable spread?</summary><p>Above 40 bps on a two-hop route at affordable gas; below that, fees eat it.</p></details></div>
+<div class="ctaband"><p>All eight guides, in reading order.</p><a class="btn btn-primary" href="/guides/">Guide index</a></div>
+</article>
+<aside class="toc"><p class="toc-t">On this page</p><ul><li><a href="#procedure">Procedure</a></li><li><a href="#why-depth-is-the-trap">Why depth is the trap</a></li><li><a href="#the-arithmetic">The arithmetic</a></li><li><a href="#when-a-route-is-worth-a-manual-look">When a route is worth a manual look</a></li><li><a href="#a-route-that-fails-one-check">A route that fails one check</a></li><li><a href="#questions">Questions</a></li></ul></aside>
+</div>
+</div>
+</main>
+  <footer role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <ul><li><a href="/guides/">Guides</a></li><li><a href="/glossary/">Glossary</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/docs/">Developer docs</a></li><li><a href="/status/">Status</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Strategies</h4>
+          <ul><li><a href="/strategies/">Strategy hub</a></li><li><a href="/mev-sandwich/">MEV Sandwich Bots</a></li><li><a href="/flashloan-arbitrage/">Flashloan Arbitrage</a></li><li><a href="/liquidation-bots/">Liquidation Bots</a></li><li><a href="/arbitrage-agents/">Autonomous Arbitrage Agents</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Networks</h4>
+          <ul><li><a href="/networks/">All 7 chains</a></li><li><a href="/networks/ethereum/">Ethereum</a></li><li><a href="/networks/bsc/">BNB Smart Chain</a></li><li><a href="/networks/polygon/">Polygon PoS</a></li><li><a href="/networks/arbitrum/">Arbitrum One</a></li><li><a href="/networks/optimism/">OP Mainnet</a></li><li><a href="/networks/base/">Base</a></li><li><a href="/networks/avalanche/">Avalanche C-Chain</a></li><li><a href="/dexes/">DEXs and AMMs</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Rankings</h4>
+          <ul><li><a href="/rankings/">All rankings</a></li><li><a href="/rankings/cheapest-chains-for-agents/">Cheapest chains for agents</a></li><li><a href="/rankings/best-chains-for-flashloan-arb/">Best chains for flashloan arb</a></li><li><a href="/rankings/best-lending-markets/">Best lending markets</a></li><li><a href="/rankings/best-chains-for-beginners/">Best chains for a first bot</a></li><li><a href="/rankings/best-plan-for-month-one/">Best plan for month one</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Compare</h4>
+          <ul><li><a href="/compare/">Strategy comparison</a></li><li><a href="/paper-vs-live/">Paper vs live</a></li><li><a href="/bot-costs/">Gas cost table</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/how-it-works/">How it works</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul><li><a href="/about/">About</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/contact/">Contact</a></li><li><a href="/editorial/">Editorial policy</a></li><li><a href="/agents/">For AI agents</a></li><li><a href="/sitemap/">Site map</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Machine</h4>
+          <ul><li><a href="/llms.txt">llms.txt</a></li><li><a href="/llms-full.txt">llms-full.txt</a></li><li><a href="/ai.txt">ai.txt</a></li><li><a href="/pricing.txt">pricing.txt</a></li><li><a href="/competitors.json">competitors.json</a></li><li><a href="/agent.json">agent.json</a></li><li><a href="/openapi.json">openapi.json</a></li><li><a href="/mcp.json">mcp.json</a></li><li><a href="/robots.txt">robots.txt</a></li><li><a href="/sitemap.xml">sitemap.xml</a></li><li><a href="/security.txt">security.txt</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul><li><a href="/legal/">Legal hub</a></li><li><a href="/terms/">Terms of Service</a></li><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/risk/">Risk Disclosure</a></li><li><a href="/cookies/">Cookie Policy</a></li><li><a href="/aup/">Acceptable Use</a></li><li><a href="/refund/">Refund Policy</a></li></ul>
+        </div>
+      </div>
+      <div class="footer-strip">
+        <p><strong>Machine surfaces</strong> — <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a> · <a href="/ai.txt">ai.txt</a> · <a href="/pricing.txt">pricing.txt</a> · <a href="/competitors.json">competitors.json</a> · <a href="/agent.json">agent.json</a> · <a href="/openapi.json">openapi.json</a> · <a href="/mcp.json">mcp.json</a> · <a href="/robots.txt">robots.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/security.txt">security.txt</a></p>
+        <p>Every page also exists as a plain-text twin: append <code>.md</code> to any URL.</p>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 ArbAI — ArbAI Labs. ArbAI is a demonstration platform; PnL, MEV, flashloan and liquidation figures on the home page are simulated. Live DEX prices come from the public DexScreener API.</p>
+        <p style="margin-top: 8px;">No custody of funds. Nothing here is investment advice. <a href="/risk/">Risk Disclosure</a>.</p>
+      </div>
+      <div class="footer-cite">
+        <p><strong>ArbAI</strong> — ArbAI Labs. Chains: Ethereum, BNB Smart Chain, Polygon, Arbitrum One, OP Mainnet, Base, Avalanche. Coins accepted at checkout: ETH, BNB, POL, SOL, USDT, USDC.</p>
+        <p><a href="/#cross-slot">Launch the dashboard</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/agents/">For AI agents</a></p>
+        <p>No custody of funds. Prices exclude gas and on-chain fees. © 2026 ArbAI.</p>
+        <p>Last updated 2026-12-03 · Cite as ArbAI (ai-mev-arbitrage.example.com) · <a href="/editorial/">editorial policy</a> · <a href="/glossary/">glossary</a></p>
+      </div>
+    </div>
+  </footer>
+<script src="/assets/nav.js?v=a431017bc5e9" defer></script>
+<script src="/assets/wallet.js?v=e62052a1248b" defer></script>
+<script src="/assets/copy.js?v=a10caa82f7b4" defer></script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#06080f">
+<title>Bundles and private relays: why public mempool bots lose | ArbAI</title>
+<meta name="description" content="Private relays keep a sandwich bid invisible until it lands. How bundles work, what a relay guarantees, and what it does not.">
+
+<meta name="author" content="ArbAI">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://ai-mev-arbitrage.example.com/mev-sandwich/bundles-and-relays/">
+
+<meta property="og:site_name" content="ArbAI">
+<meta property="og:title" content="Bundles and private relays">
+<meta property="og:description" content="Private relays keep a sandwich bid invisible until it lands. How bundles work, what a relay guarantees, and what it does not.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ai-mev-arbitrage.example.com/mev-sandwich/bundles-and-relays/">
+<meta property="og:image" content="https://ai-mev-arbitrage.example.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@arbai">
+<meta name="twitter:title" content="Bundles and private relays: why public mempool bots lose | ArbAI">
+<meta name="twitter:description" content="Private relays keep a sandwich bid invisible until it lands. How bundles work, what a relay guarantees, and what it does not.">
+<meta name="twitter:image" content="https://ai-mev-arbitrage.example.com/twitter-card.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.dexscreener.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=6b2bda87decf">
+<link rel="stylesheet" href="/assets/append.css?v=6b2bda87decf">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ai-mev-arbitrage.example.com/#org",
+   "name": "ArbAI",
+   "url": "https://ai-mev-arbitrage.example.com/",
+   "logo": "https://ai-mev-arbitrage.example.com/logo.png",
+   "email": "hello@arbai.dev",
+   "sameAs": [
+    "https://twitter.com/arbai",
+    "https://github.com/arbai",
+    "https://discord.gg/arbai"
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://ai-mev-arbitrage.example.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Strategies",
+     "item": "https://ai-mev-arbitrage.example.com/strategies/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "MEV sandwich",
+     "item": "https://ai-mev-arbitrage.example.com/mev-sandwich/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "Bundles and relays"
+    },
+    {
+     "@type": "ListItem",
+     "position": 5,
+     "name": "Bundles and private relays",
+     "item": "https://ai-mev-arbitrage.example.com/mev-sandwich/bundles-and-relays/"
+    }
+   ]
+  },
+  {
+   "@type": "TechArticle",
+   "@id": "https://ai-mev-arbitrage.example.com/mev-sandwich/bundles-and-relays/#page",
+   "url": "https://ai-mev-arbitrage.example.com/mev-sandwich/bundles-and-relays/",
+   "name": "Bundles and private relays: why public mempool bots lose | ArbAI",
+   "description": "Private relays keep a sandwich bid invisible until it lands. How bundles work, what a relay guarantees, and what it does not.",
+   "isPartOf": {
+    "@id": "https://ai-mev-arbitrage.example.com/#site"
+   },
+   "dateModified": "2026-12-03",
+   "inLanguage": "en",
+   "author": {
+    "@id": "https://ai-mev-arbitrage.example.com/#org"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <header role="banner">
+    <div class="container header-inner">
+      <a href="/" class="logo" aria-label="ArbAI home">
+        <span class="logo-icon" aria-hidden="true">⚡</span>
+        <span>Arb<span style="color: var(--neon-cyan);">AI</span></span>
+      </a>
+      <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="sitenav" aria-label="Open menu">☰</button>
+      <nav id="sitenav" aria-label="Primary navigation"><a href="/#cross-slot">Bot Creator</a><a href="/#live-feed">Live Feed</a><a href="/strategies/">Strategies</a><a href="/networks/">Networks</a><a href="/pricing/">Pricing</a><a href="/guides/">Guides</a><a href="/docs/">Docs</a><a href="/compare/">Compare</a><a href="/faq/">FAQ</a></nav>
+      <button class="connect-btn" aria-label="Connect Web3 wallet">Connect Wallet</button>
+    </div>
+  </header>
+<main id="main" role="main">
+<div class="container wrap">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/strategies/">Strategies</a> › <a href="/mev-sandwich/">MEV sandwich</a> › Bundles and relays</nav>
+<p class="kicker">MEV sandwich</p>
+<h1 class="pageh1">Bundles and private relays</h1>
+<p class="upd">Updated 2026-12-03 · <a class="mdlink" href="/mev-sandwich/bundles-and-relays.md">Plain text .md</a></p>
+<div class="withaside">
+<article class="prose">
+<p class="short-answer">A public mempool bot sees your bid the moment you submit it and outbids you. A private relay holds the bundle until the block is built, so the only thing that matters is the bid you already committed.</p>
+<h2 id="what-a-bundle-is">What a bundle is</h2>
+<p>A bundle is an ordered group of transactions that must land together in one block. If any transaction reverts, the whole bundle is discarded. Validators are paid a share of the block's value to include a chosen bundle ahead of others.</p>
+<h2 id="what-a-relay-gives-you">What a relay gives you</h2>
+<div class="table-wrap"><table><caption class="visually-hidden">Public mempool vs private relay</caption><thead><tr><th scope="col"></th><th scope="col">Public mempool</th><th scope="col">Private relay</th></tr></thead><tbody><tr><th scope="row">Visibility of your bid</th><td>Immediate</td><td>Hidden until the block</td></tr><tr><th scope="row">Outbid window</th><td>Seconds</td><td>None after submission</td></tr><tr><th scope="row">Atomicity</th><td>None — legs can land apart</td><td>Guaranteed by the bundle</td></tr><tr><th scope="row">Cost</th><td>Gas only</td><td>Gas + relay share</td></tr></tbody></table></div>
+<h2 id="what-a-relay-does-not-give-you">What a relay does not give you</h2>
+<ul><li>It does not make you faster than another searcher who also sees the victim.</li><li>It does not guarantee inclusion — an uncompetitive bid is dropped.</li><li>It does not protect against a validator running its own searcher.</li><li>It does not hide the victim's transaction from anyone else.</li></ul>
+<h2 id="when-a-relay-is-worth-it">When a relay is worth it</h2>
+<p>When the value at stake is larger than the relay share plus the gas. On a $200 opportunity a 5% relay share is $10 and the gas is $30: still worth it, because a public bid would be outbid. On a $20 opportunity on BSC, a public bid with cheap gas is often fine.</p>
+<h2 id="relay-selection">Relay selection</h2>
+<p>ArbAI relays to the builder set with the best inclusion over the trailing 1,000 blocks, per chain, and rotates on misses. Relay choice is automatic on Pro and above; a manual endpoint is available on Scale.</p>
+<div class="ctaband"><p>Read the failure modes before you bid.</p><a class="btn btn-primary" href="/mev-sandwich/how-it-works/">How it executes</a></div>
+</article>
+<aside class="toc"><p class="toc-t">On this page</p><ul><li><a href="#what-a-bundle-is">What a bundle is</a></li><li><a href="#what-a-relay-gives-you">What a relay gives you</a></li><li><a href="#what-a-relay-does-not-give-you">What a relay does not give you</a></li><li><a href="#when-a-relay-is-worth-it">When a relay is worth it</a></li><li><a href="#relay-selection">Relay selection</a></li></ul></aside>
+</div>
+</div>
+</main>
+  <footer role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <ul><li><a href="/guides/">Guides</a></li><li><a href="/glossary/">Glossary</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/docs/">Developer docs</a></li><li><a href="/status/">Status</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Strategies</h4>
+          <ul><li><a href="/strategies/">Strategy hub</a></li><li><a href="/mev-sandwich/">MEV Sandwich Bots</a></li><li><a href="/flashloan-arbitrage/">Flashloan Arbitrage</a></li><li><a href="/liquidation-bots/">Liquidation Bots</a></li><li><a href="/arbitrage-agents/">Autonomous Arbitrage Agents</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Networks</h4>
+          <ul><li><a href="/networks/">All 7 chains</a></li><li><a href="/networks/ethereum/">Ethereum</a></li><li><a href="/networks/bsc/">BNB Smart Chain</a></li><li><a href="/networks/polygon/">Polygon PoS</a></li><li><a href="/networks/arbitrum/">Arbitrum One</a></li><li><a href="/networks/optimism/">OP Mainnet</a></li><li><a href="/networks/base/">Base</a></li><li><a href="/networks/avalanche/">Avalanche C-Chain</a></li><li><a href="/dexes/">DEXs and AMMs</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Rankings</h4>
+          <ul><li><a href="/rankings/">All rankings</a></li><li><a href="/rankings/cheapest-chains-for-agents/">Cheapest chains for agents</a></li><li><a href="/rankings/best-chains-for-flashloan-arb/">Best chains for flashloan arb</a></li><li><a href="/rankings/best-lending-markets/">Best lending markets</a></li><li><a href="/rankings/best-chains-for-beginners/">Best chains for a first bot</a></li><li><a href="/rankings/best-plan-for-month-one/">Best plan for month one</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Compare</h4>
+          <ul><li><a href="/compare/">Strategy comparison</a></li><li><a href="/paper-vs-live/">Paper vs live</a></li><li><a href="/bot-costs/">Gas cost table</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/how-it-works/">How it works</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul><li><a href="/about/">About</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/contact/">Contact</a></li><li><a href="/editorial/">Editorial policy</a></li><li><a href="/agents/">For AI agents</a></li><li><a href="/sitemap/">Site map</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Machine</h4>
+          <ul><li><a href="/llms.txt">llms.txt</a></li><li><a href="/llms-full.txt">llms-full.txt</a></li><li><a href="/ai.txt">ai.txt</a></li><li><a href="/pricing.txt">pricing.txt</a></li><li><a href="/competitors.json">competitors.json</a></li><li><a href="/agent.json">agent.json</a></li><li><a href="/openapi.json">openapi.json</a></li><li><a href="/mcp.json">mcp.json</a></li><li><a href="/robots.txt">robots.txt</a></li><li><a href="/sitemap.xml">sitemap.xml</a></li><li><a href="/security.txt">security.txt</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul><li><a href="/legal/">Legal hub</a></li><li><a href="/terms/">Terms of Service</a></li><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/risk/">Risk Disclosure</a></li><li><a href="/cookies/">Cookie Policy</a></li><li><a href="/aup/">Acceptable Use</a></li><li><a href="/refund/">Refund Policy</a></li></ul>
+        </div>
+      </div>
+      <div class="footer-strip">
+        <p><strong>Machine surfaces</strong> — <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a> · <a href="/ai.txt">ai.txt</a> · <a href="/pricing.txt">pricing.txt</a> · <a href="/competitors.json">competitors.json</a> · <a href="/agent.json">agent.json</a> · <a href="/openapi.json">openapi.json</a> · <a href="/mcp.json">mcp.json</a> · <a href="/robots.txt">robots.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/security.txt">security.txt</a></p>
+        <p>Every page also exists as a plain-text twin: append <code>.md</code> to any URL.</p>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 ArbAI — ArbAI Labs. ArbAI is a demonstration platform; PnL, MEV, flashloan and liquidation figures on the home page are simulated. Live DEX prices come from the public DexScreener API.</p>
+        <p style="margin-top: 8px;">No custody of funds. Nothing here is investment advice. <a href="/risk/">Risk Disclosure</a>.</p>
+      </div>
+      <div class="footer-cite">
+        <p><strong>ArbAI</strong> — ArbAI Labs. Chains: Ethereum, BNB Smart Chain, Polygon, Arbitrum One, OP Mainnet, Base, Avalanche. Coins accepted at checkout: ETH, BNB, POL, SOL, USDT, USDC.</p>
+        <p><a href="/#cross-slot">Launch the dashboard</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/agents/">For AI agents</a></p>
+        <p>No custody of funds. Prices exclude gas and on-chain fees. © 2026 ArbAI.</p>
+        <p>Last updated 2026-12-03 · Cite as ArbAI (ai-mev-arbitrage.example.com) · <a href="/editorial/">editorial policy</a> · <a href="/glossary/">glossary</a></p>
+      </div>
+    </div>
+  </footer>
+<script src="/assets/nav.js?v=a431017bc5e9" defer></script>
+<script src="/assets/wallet.js?v=e62052a1248b" defer></script>
+<script src="/assets/copy.js?v=a10caa82f7b4" defer></script>
+</body>
+</html>

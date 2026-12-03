@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#06080f">
+<title>Health factor, explained for liquidation bots | ArbAI</title>
+<meta name="description" content="Health factor is collateral value divided by debt, weighted by liquidation thresholds. Below 1.0 a position is liquidatable. How the bot reads it, and its limits.">
+
+<meta name="author" content="ArbAI">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://ai-mev-arbitrage.example.com/liquidation-bots/health-factor/">
+
+<meta property="og:site_name" content="ArbAI">
+<meta property="og:title" content="Health factor">
+<meta property="og:description" content="Health factor is collateral value divided by debt, weighted by liquidation thresholds. Below 1.0 a position is liquidatable. How the bot reads it, and its limits.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ai-mev-arbitrage.example.com/liquidation-bots/health-factor/">
+<meta property="og:image" content="https://ai-mev-arbitrage.example.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@arbai">
+<meta name="twitter:title" content="Health factor, explained for liquidation bots | ArbAI">
+<meta name="twitter:description" content="Health factor is collateral value divided by debt, weighted by liquidation thresholds. Below 1.0 a position is liquidatable. How the bot reads it, and its limits.">
+<meta name="twitter:image" content="https://ai-mev-arbitrage.example.com/twitter-card.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.dexscreener.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=6b2bda87decf">
+<link rel="stylesheet" href="/assets/append.css?v=6b2bda87decf">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ai-mev-arbitrage.example.com/#org",
+   "name": "ArbAI",
+   "url": "https://ai-mev-arbitrage.example.com/",
+   "logo": "https://ai-mev-arbitrage.example.com/logo.png",
+   "email": "hello@arbai.dev",
+   "sameAs": [
+    "https://twitter.com/arbai",
+    "https://github.com/arbai",
+    "https://discord.gg/arbai"
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://ai-mev-arbitrage.example.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Strategies",
+     "item": "https://ai-mev-arbitrage.example.com/strategies/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Liquidation bots",
+     "item": "https://ai-mev-arbitrage.example.com/liquidation-bots/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "Health factor"
+    },
+    {
+     "@type": "ListItem",
+     "position": 5,
+     "name": "Health factor",
+     "item": "https://ai-mev-arbitrage.example.com/liquidation-bots/health-factor/"
+    }
+   ]
+  },
+  {
+   "@type": "TechArticle",
+   "@id": "https://ai-mev-arbitrage.example.com/liquidation-bots/health-factor/#page",
+   "url": "https://ai-mev-arbitrage.example.com/liquidation-bots/health-factor/",
+   "name": "Health factor, explained for liquidation bots | ArbAI",
+   "description": "Health factor is collateral value divided by debt, weighted by liquidation thresholds. Below 1.0 a position is liquidatable. How the bot reads it, and its limits.",
+   "isPartOf": {
+    "@id": "https://ai-mev-arbitrage.example.com/#site"
+   },
+   "dateModified": "2026-12-03",
+   "inLanguage": "en",
+   "author": {
+    "@id": "https://ai-mev-arbitrage.example.com/#org"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <header role="banner">
+    <div class="container header-inner">
+      <a href="/" class="logo" aria-label="ArbAI home">
+        <span class="logo-icon" aria-hidden="true">⚡</span>
+        <span>Arb<span style="color: var(--neon-cyan);">AI</span></span>
+      </a>
+      <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="sitenav" aria-label="Open menu">☰</button>
+      <nav id="sitenav" aria-label="Primary navigation"><a href="/#cross-slot">Bot Creator</a><a href="/#live-feed">Live Feed</a><a href="/strategies/">Strategies</a><a href="/networks/">Networks</a><a href="/pricing/">Pricing</a><a href="/guides/">Guides</a><a href="/docs/">Docs</a><a href="/compare/">Compare</a><a href="/faq/">FAQ</a></nav>
+      <button class="connect-btn" aria-label="Connect Web3 wallet">Connect Wallet</button>
+    </div>
+  </header>
+<main id="main" role="main">
+<div class="container wrap">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/strategies/">Strategies</a> › <a href="/liquidation-bots/">Liquidation bots</a> › Health factor</nav>
+<p class="kicker">Liquidation bots</p>
+<h1 class="pageh1">Health factor</h1>
+<p class="upd">Updated 2026-12-03 · <a class="mdlink" href="/liquidation-bots/health-factor.md">Plain text .md</a></p>
+<div class="withaside">
+<article class="prose">
+<p class="short-answer">Health factor is the collateral value adjusted for each asset's liquidation threshold, divided by the debt. At 1.0 or below, a position can be liquidated. The bot watches it per position and fires only when the call is valid at execution.</p>
+<h2 id="the-formula">The formula</h2>
+<p>Health factor = Σ(collateral × liquidation threshold) ÷ debt. A 1.5 health factor means the collateral could fall 33% before the position is liquidatable. The threshold per asset is set by the protocol's risk parameters, not by the borrower.</p>
+<h2 id="why-the-bot-uses-a-margin">Why the bot uses a margin</h2>
+<p>Waiting for exactly 1.0 means competing with every other bot at the same instant. A watcher set at 1.05 finds positions a minute or two early, which is enough to prepare the call and price the gas, but not to fire — firing early burns gas on a call that will revert.</p>
+<h2 id="oracle-lag-is-the-trap">Oracle lag is the trap</h2>
+<p>The health factor a bot reads comes from an oracle price, and the oracle can lag the market. A position at 1.02 on a stale oracle can already be liquidatable at the true price, so a call lands while the position still looks healthy to every other bot. Equally, a position at 0.98 can revert if the market bounced before the block.</p>
+<h2 id="reading-it-in-the-dashboard">Reading it in the dashboard</h2>
+<div class="table-wrap"><table><caption class="visually-hidden">Health factor bands</caption><thead><tr><th scope="col">Band</th><th scope="col">Meaning</th><th scope="col">Bot behaviour</th></tr></thead><tbody><tr><th scope="row">Above 1.5</th><td>Safe</td><td>Watch only</td></tr><tr><th scope="row">1.2–1.5</th><td>At risk</td><td>Alert</td></tr><tr><th scope="row">1.05–1.2</th><td>Near threshold</td><td>Prepare and price the call</td></tr><tr><th scope="row">Below 1.05</th><td>Imminent</td><td>Fire with the current gas bid</td></tr><tr><th scope="row">Below 1.0</th><td>Liquidatable</td><td>Fire now or the race is lost</td></tr></tbody></table></div>
+<h2 id="close-factor-and-partial-liquidations">Close factor and partial liquidations</h2>
+<p>A liquidation does not have to close the whole position. The close factor caps how much of the debt can be repaid in one call — 50% on Aave. A bot can repay the maximum and leave the borrower with a remainder, or repay less to keep the position liquidatable for a second call.</p>
+<div class="ctaband"><p>Compare protocol parameters before you pick a market.</p><a class="btn btn-primary" href="/liquidation-bots/protocols/">Protocols</a></div>
+</article>
+<aside class="toc"><p class="toc-t">On this page</p><ul><li><a href="#the-formula">The formula</a></li><li><a href="#why-the-bot-uses-a-margin">Why the bot uses a margin</a></li><li><a href="#oracle-lag-is-the-trap">Oracle lag is the trap</a></li><li><a href="#reading-it-in-the-dashboard">Reading it in the dashboard</a></li><li><a href="#close-factor-and-partial-liquidations">Close factor and partial liquidations</a></li></ul></aside>
+</div>
+</div>
+</main>
+  <footer role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <ul><li><a href="/guides/">Guides</a></li><li><a href="/glossary/">Glossary</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/docs/">Developer docs</a></li><li><a href="/status/">Status</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Strategies</h4>
+          <ul><li><a href="/strategies/">Strategy hub</a></li><li><a href="/mev-sandwich/">MEV Sandwich Bots</a></li><li><a href="/flashloan-arbitrage/">Flashloan Arbitrage</a></li><li><a href="/liquidation-bots/">Liquidation Bots</a></li><li><a href="/arbitrage-agents/">Autonomous Arbitrage Agents</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Networks</h4>
+          <ul><li><a href="/networks/">All 7 chains</a></li><li><a href="/networks/ethereum/">Ethereum</a></li><li><a href="/networks/bsc/">BNB Smart Chain</a></li><li><a href="/networks/polygon/">Polygon PoS</a></li><li><a href="/networks/arbitrum/">Arbitrum One</a></li><li><a href="/networks/optimism/">OP Mainnet</a></li><li><a href="/networks/base/">Base</a></li><li><a href="/networks/avalanche/">Avalanche C-Chain</a></li><li><a href="/dexes/">DEXs and AMMs</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Rankings</h4>
+          <ul><li><a href="/rankings/">All rankings</a></li><li><a href="/rankings/cheapest-chains-for-agents/">Cheapest chains for agents</a></li><li><a href="/rankings/best-chains-for-flashloan-arb/">Best chains for flashloan arb</a></li><li><a href="/rankings/best-lending-markets/">Best lending markets</a></li><li><a href="/rankings/best-chains-for-beginners/">Best chains for a first bot</a></li><li><a href="/rankings/best-plan-for-month-one/">Best plan for month one</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Compare</h4>
+          <ul><li><a href="/compare/">Strategy comparison</a></li><li><a href="/paper-vs-live/">Paper vs live</a></li><li><a href="/bot-costs/">Gas cost table</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/how-it-works/">How it works</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul><li><a href="/about/">About</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/contact/">Contact</a></li><li><a href="/editorial/">Editorial policy</a></li><li><a href="/agents/">For AI agents</a></li><li><a href="/sitemap/">Site map</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Machine</h4>
+          <ul><li><a href="/llms.txt">llms.txt</a></li><li><a href="/llms-full.txt">llms-full.txt</a></li><li><a href="/ai.txt">ai.txt</a></li><li><a href="/pricing.txt">pricing.txt</a></li><li><a href="/competitors.json">competitors.json</a></li><li><a href="/agent.json">agent.json</a></li><li><a href="/openapi.json">openapi.json</a></li><li><a href="/mcp.json">mcp.json</a></li><li><a href="/robots.txt">robots.txt</a></li><li><a href="/sitemap.xml">sitemap.xml</a></li><li><a href="/security.txt">security.txt</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul><li><a href="/legal/">Legal hub</a></li><li><a href="/terms/">Terms of Service</a></li><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/risk/">Risk Disclosure</a></li><li><a href="/cookies/">Cookie Policy</a></li><li><a href="/aup/">Acceptable Use</a></li><li><a href="/refund/">Refund Policy</a></li></ul>
+        </div>
+      </div>
+      <div class="footer-strip">
+        <p><strong>Machine surfaces</strong> — <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a> · <a href="/ai.txt">ai.txt</a> · <a href="/pricing.txt">pricing.txt</a> · <a href="/competitors.json">competitors.json</a> · <a href="/agent.json">agent.json</a> · <a href="/openapi.json">openapi.json</a> · <a href="/mcp.json">mcp.json</a> · <a href="/robots.txt">robots.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/security.txt">security.txt</a></p>
+        <p>Every page also exists as a plain-text twin: append <code>.md</code> to any URL.</p>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 ArbAI — ArbAI Labs. ArbAI is a demonstration platform; PnL, MEV, flashloan and liquidation figures on the home page are simulated. Live DEX prices come from the public DexScreener API.</p>
+        <p style="margin-top: 8px;">No custody of funds. Nothing here is investment advice. <a href="/risk/">Risk Disclosure</a>.</p>
+      </div>
+      <div class="footer-cite">
+        <p><strong>ArbAI</strong> — ArbAI Labs. Chains: Ethereum, BNB Smart Chain, Polygon, Arbitrum One, OP Mainnet, Base, Avalanche. Coins accepted at checkout: ETH, BNB, POL, SOL, USDT, USDC.</p>
+        <p><a href="/#cross-slot">Launch the dashboard</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/agents/">For AI agents</a></p>
+        <p>No custody of funds. Prices exclude gas and on-chain fees. © 2026 ArbAI.</p>
+        <p>Last updated 2026-12-03 · Cite as ArbAI (ai-mev-arbitrage.example.com) · <a href="/editorial/">editorial policy</a> · <a href="/glossary/">glossary</a></p>
+      </div>
+    </div>
+  </footer>
+<script src="/assets/nav.js?v=a431017bc5e9" defer></script>
+<script src="/assets/wallet.js?v=e62052a1248b" defer></script>
+<script src="/assets/copy.js?v=a10caa82f7b4" defer></script>
+</body>
+</html>
